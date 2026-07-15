@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar loja Shopify ao Hap ERP — App dedicado</title>
+<style>
+:root{
+  --paper:#fafcf9;
+  --card:#ffffff;
+  --ink:#1a2b23;
+  --muted:#5c6f65;
+  --line:#dbe6df;
+  --accent:#008060;
+  --accent-ink:#00543f;
+  --accent-soft:#e6f3ec;
+  --warn:#9a6a12;
+  --warn-soft:#fdf3df;
+  --warn-line:#ecd9ab;
+  --code-bg:#eef4f0;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#101815;
+    --card:#18231d;
+    --ink:#e8f1ec;
+    --muted:#9db3a8;
+    --line:#2a3a32;
+    --accent:#2fb887;
+    --accent-ink:#7fd7b6;
+    --accent-soft:#1c2f26;
+    --warn:#e0b45e;
+    --warn-soft:#2b2416;
+    --warn-line:#4a3d20;
+    --code-bg:#1e2b24;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101815; --card:#18231d; --ink:#e8f1ec; --muted:#9db3a8; --line:#2a3a32;
+  --accent:#2fb887; --accent-ink:#7fd7b6; --accent-soft:#1c2f26;
+  --warn:#e0b45e; --warn-soft:#2b2416; --warn-line:#4a3d20; --code-bg:#1e2b24;
+}
+:root[data-theme="light"]{
+  --paper:#fafcf9; --card:#ffffff; --ink:#1a2b23; --muted:#5c6f65; --line:#dbe6df;
+  --accent:#008060; --accent-ink:#00543f; --accent-soft:#e6f3ec;
+  --warn:#9a6a12; --warn-soft:#fdf3df; --warn-line:#ecd9ab; --code-bg:#eef4f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font:16px/1.65 -apple-system,"Segoe UI",system-ui,Roboto,sans-serif;
+}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+header.top{border-bottom:2px solid var(--accent);padding-bottom:26px;margin-bottom:34px}
+.eyebrow{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);
+  padding:4px 10px;border-radius:3px;margin-bottom:14px;
+}
+h1{font-size:clamp(26px,4.5vw,34px);line-height:1.2;margin:0 0 10px;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
+.lede{color:var(--muted);font-size:17px;max-width:60ch;margin:0}
+h2{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin:48px 0 6px}
+h2 + p.phase-note{margin:0 0 18px;color:var(--muted);font-size:15px;max-width:62ch}
+.context{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:0 0 8px}
+.context p{margin:0 0 10px;max-width:64ch}
+.context p:last-child{margin-bottom:0}
+.context strong{color:var(--accent-ink)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:passo}
+ol.steps>li{
+  counter-increment:passo;position:relative;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:16px 18px 16px 64px;margin:0 0 12px;
+}
+ol.steps>li::before{
+  content:counter(passo);
+  position:absolute;left:16px;top:16px;width:32px;height:32px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#fff;font-weight:700;font-size:15px;border-radius:50%;
+}
+ol.steps.part2{counter-reset:passo 7}
+.step-title{font-weight:700;font-size:16.5px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.step-body{margin:6px 0 0;color:var(--ink)}
+.step-body p{margin:0 0 8px;max-width:62ch}
+.step-body p:last-child{margin-bottom:0}
+.step-body ul{margin:6px 0 8px;padding-left:20px}
+.step-body li{margin:0 0 4px}
+.muted{color:var(--muted)}
+code,.copy-value{
+  font:14px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;
+  background:var(--code-bg);border-radius:4px;padding:1px 6px;word-break:break-all;
+}
+.copy-block{
+  display:flex;gap:8px;align-items:stretch;margin:8px 0;
+}
+.copy-block .copy-value{
+  flex:1;padding:9px 12px;border:1px solid var(--line);display:block;
+  overflow-x:auto;white-space:pre-wrap;
+}
+button.copy{
+  flex-shrink:0;border:1px solid var(--accent);background:var(--accent);color:#fff;
+  font:600 13px/1 -apple-system,"Segoe UI",system-ui,sans-serif;
+  border-radius:5px;padding:0 14px;cursor:pointer;
+}
+button.copy:hover{filter:brightness(1.08)}
+button.copy:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px}
+button.copy.ok{background:var(--accent-ink);border-color:var(--accent-ink)}
+.callout{
+  border:1px solid var(--warn-line);background:var(--warn-soft);color:var(--ink);
+  border-left:4px solid var(--warn);border-radius:6px;padding:12px 16px;margin:10px 0;
+  font-size:15px;
+}
+.callout strong{color:var(--warn)}
+.callout.info{border-color:var(--line);background:var(--accent-soft);border-left-color:var(--accent)}
+.callout.info strong{color:var(--accent-ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+td code{font-size:13px}
+.table-scroll{overflow-x:auto}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.check:last-child{border-bottom:none}
+.check input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer p{margin:0 0 4px;max-width:70ch}
+@media print{
+  body{background:#fff;color:#000}
+  button.copy{display:none}
+  ol.steps>li{break-inside:avoid}
+}
+@media (prefers-reduced-motion: no-preference){
+  button.copy{transition:filter .15s ease}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">Guia do parceiro Hap · Shopify</span>
+  <h1>Conectar a loja Shopify de um cliente ao Hap ERP (app dedicado)</h1>
+  <p class="lede">Passo a passo completo para criar o app dedicado da loja no painel da Shopify e conectar o cliente no Hap ERP. Não é preciso ser desenvolvedor — apenas siga os passos na ordem.</p>
+</header>
+
+<h2>Antes de começar</h2>
+<div class="context">
+  <p><strong>Por que um app dedicado?</strong> O app oficial <strong>Hap ERP</strong> está em análise na Shopify App Store. Enquanto a Shopify não aprova, uma loja real não consegue instalar o app oficial. O caminho oficial da própria Shopify para esse caso é um <strong>app dedicado</strong> (distribuição personalizada): um app criado só para a loja daquele cliente, que funciona imediatamente, sem análise.</p>
+  <p><strong>Você vai precisar de:</strong></p>
+  <ul style="margin:0;padding-left:20px">
+    <li>Acesso ao painel de apps da Shopify da Hap (<em>Dev Dashboard</em>) — peça ao time interno se não tiver;</li>
+    <li>O endereço da loja do cliente no formato <code>minha-loja.myshopify.com</code> (peça ao cliente; aparece no admin da Shopify dele);</li>
+    <li>O cliente disponível no momento de autorizar — ele precisa estar logado na Shopify como dono da loja.</li>
+  </ul>
+</div>
+<div class="callout">
+  <strong>Regra de ouro:</strong> cada app dedicado vale para <strong>uma única loja</strong>. Cliente novo = repita este guia do zero e crie outro app. Nunca reaproveite o Client ID/Secret de um cliente em outro.
+</div>
+
+<h2>Parte 1 — Criar o app no painel da Shopify</h2>
+<p class="phase-note">Feito uma vez por cliente, no painel de apps da Shopify (dev.shopify.com). Leva uns 15 minutos.</p>
+<ol class="steps">
+  <li>
+    <div class="step-title">Entre no painel de apps da Shopify</div>
+    <div class="step-body">
+      <p>Acesse <code>dev.shopify.com</code> e entre com a conta de parceiro da Hap. Você deve ver a lista de apps da organização (o app "Hap ERP" oficial já aparece lá).</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Crie um app novo</div>
+    <div class="step-body">
+      <p>Clique em <strong>Criar app</strong> (Create app). Dê o nome no padrão:</p>
+      <div class="copy-block"><span class="copy-value">Hap ERP - Nome do Cliente</span><button class="copy" data-copy="Hap ERP - Nome do Cliente">Copiar</button></div>
+      <p class="muted">Troque "Nome do Cliente" pelo nome real. Esse nome aparece para o cliente na hora de autorizar.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Escolha a distribuição: Personalizada (Custom)</div>
+    <div class="step-body">
+      <p>Na seção <strong>Distribuição</strong> (Distribution), escolha <strong>Distribuição personalizada</strong> (Custom distribution).</p>
+      <ul>
+        <li>Informe o domínio da loja do cliente: <code>minha-loja.myshopify.com</code> (exatamente como o cliente passou);</li>
+        <li>Se aparecer a opção de instalação em várias lojas (multi-store / Plus), deixe <strong>desmarcada</strong>;</li>
+        <li>O painel vai oferecer um <em>link de instalação</em> — <strong>não envie esse link ao cliente</strong> (a conexão será feita pelo Hap ERP, no passo 11).</li>
+      </ul>
+      <div class="callout"><strong>Atenção:</strong> a distribuição <strong>não pode ser trocada depois</strong>. Se escolher errado (ex.: pública), apague o app e crie de novo.</div>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Configure as URLs do app</div>
+    <div class="step-body">
+      <p>Nas configurações do app, preencha:</p>
+      <p><strong>URL do app</strong> (App URL):</p>
+      <div class="copy-block"><span class="copy-value">https://happ.app.br</span><button class="copy" data-copy="https://happ.app.br">Copiar</button></div>
+      <p><strong>URLs de redirecionamento permitidas</strong> (Allowed redirection URLs) — precisa ser <em>exatamente</em> esta:</p>
+      <div class="copy-block"><span class="copy-value">https://api.happ.app.br/api/integrations/marketplaces/auth/callback</span><button class="copy" data-copy="https://api.happ.app.br/api/integrations/marketplaces/auth/callback">Copiar</button></div>
+      <ul>
+        <li>Se houver a opção <strong>fluxo de instalação legado</strong> (legacy install flow), deixe <strong>ligada</strong>;</li>
+        <li>Se houver a opção <strong>Incorporar no admin da Shopify</strong> (embedded), deixe <strong>desligada</strong>;</li>
+        <li>Versão da API / webhooks: <strong>2026-04</strong> (a mesma do app oficial).</li>
+      </ul>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Informe as permissões (scopes)</div>
+    <div class="step-body">
+      <p>No campo de <strong>escopos de acesso</strong> (scopes), cole a lista completa, sem espaços extras:</p>
+      <div class="copy-block"><span class="copy-value">read_orders,write_orders,read_products,write_products,read_inventory,write_inventory,read_fulfillments,write_fulfillments,read_returns,write_discounts,read_customers</span><button class="copy" data-copy="read_orders,write_orders,read_products,write_products,read_inventory,write_inventory,read_fulfillments,write_fulfillments,read_returns,write_discounts,read_customers">Copiar</button></div>
+      <p class="muted">O <code>read_customers</code> é obrigatório: sem ele a nota fiscal sai sem os dados do cliente.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Libere os dados protegidos de clientes</div>
+    <div class="step-body">
+      <p>Procure a seção <strong>Solicitações de acesso da API → Dados protegidos de clientes</strong> (Protected customer data). Preencha as duas etapas:</p>
+      <ul>
+        <li><strong>Uso dos dados:</strong> marque "Gerenciamento da loja" e "Funcionalidade do app";</li>
+        <li><strong>Questionário de proteção:</strong> responda <em>Sim</em> para minimização, informe o lojista, limitação de uso, contratos, consentimento, retenção e criptografia; "decisão automatizada" = <em>Não aplicável</em>;</li>
+        <li><strong>Campos:</strong> marque <strong>Nome, E-mail, Telefone e Endereço</strong>.</li>
+      </ul>
+      <p class="muted">Em app dedicado esses campos ficam liberados na hora, sem análise da Shopify. Sem esse passo, os pedidos chegam sem nome/endereço e a nota fiscal falha.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Copie as credenciais do app</div>
+    <div class="step-body">
+      <p>Na área de credenciais do app, copie o <strong>Client ID</strong> e o <strong>Client Secret</strong>.</p>
+      <div class="callout"><strong>Segurança:</strong> o Client Secret é como uma senha. Guarde no cofre interno da Hap e envie ao responsável pela conexão só por canal seguro. <strong>Nunca</strong> por e-mail aberto, WhatsApp de grupo ou print em chamado.</div>
+    </div>
+  </li>
+</ol>
+
+<h2>Parte 2 — Conectar no Hap ERP</h2>
+<p class="phase-note">Feito dentro do Hap ERP do cliente, junto com ele. Leva uns 10 minutos.</p>
+<ol class="steps part2">
+  <li>
+    <div class="step-title">Abra as conexões da Shopify no ERP</div>
+    <div class="step-body">
+      <p>Entre no Hap ERP do cliente e navegue: <strong>E-commerce → Marketplaces → Shopify → Conexões</strong>.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Escolha "App dedicado (por domínio)"</div>
+    <div class="step-body">
+      <p>No cartão <strong>"Como conectar a loja Shopify"</strong>, clique em <strong>App dedicado (por domínio)</strong> — não use a opção "Shopify App Store" (ela é para quando o app oficial estiver aprovado).</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Preencha e salve a conexão</div>
+    <div class="step-body">
+      <ul>
+        <li><strong>Empresa</strong>: a empresa do cliente no Hap;</li>
+        <li><strong>Nome da conexão</strong>: ex. "Loja Shopify";</li>
+        <li><strong>Domínio da loja</strong>: <code>minha-loja.myshopify.com</code>;</li>
+        <li><strong>Client ID</strong> e <strong>Client Secret</strong>: os copiados no passo 7.</li>
+      </ul>
+      <p>Clique em <strong>Salvar</strong>.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Autorize com o cliente logado na loja</div>
+    <div class="step-body">
+      <p>Peça ao cliente para estar logado na Shopify <strong>como dono da loja</strong> (no mesmo navegador). Na conexão salva, clique em <strong>Autorizar</strong>. A Shopify abre a tela de instalação do app.</p>
+      <div class="callout info"><strong>Isso é normal:</strong> a Shopify mostra um aviso de que o app não vem da App Store. É o esperado para app dedicado — pode seguir e clicar em <strong>Instalar</strong>.</div>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Confira e rode o primeiro sincronismo</div>
+    <div class="step-body">
+      <p>De volta ao Hap ERP, a conexão deve aparecer como <strong>Conectado</strong>. Clique em <strong>Abrir</strong> e rode o primeiro sincronismo (produtos e pedidos). Confira se um pedido de teste chega com nome e endereço do comprador.</p>
+    </div>
+  </li>
+</ol>
+
+<h2>Se algo der errado</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Sintoma</th><th>Causa e solução</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Shopify diz <em>"application cannot be found"</em> ao autorizar</td>
+      <td>A loja ainda não foi vinculada ao app. No painel da Shopify (passo 3), gere o <em>link de instalação</em> da distribuição personalizada apenas para registrar a loja — <strong>sem enviar ao cliente</strong> — e repita o Autorizar pelo ERP.</td>
+    </tr>
+    <tr>
+      <td>Erro <em>"Assinatura (HMAC) do callback inválida"</em></td>
+      <td>Client Secret errado na conexão. Copie de novo do painel da Shopify e salve outra vez.</td>
+    </tr>
+    <tr>
+      <td>Erro <em>"A loja retornada não corresponde à loja da conexão"</em></td>
+      <td>O domínio digitado no ERP é diferente da loja em que o cliente estava logado. Confira o <code>.myshopify.com</code> exato.</td>
+    </tr>
+    <tr>
+      <td>Pedidos chegam sem nome/endereço do comprador</td>
+      <td>O passo 6 (dados protegidos) ficou incompleto no painel da Shopify. Volte lá, marque os campos e rode o sincronismo de novo.</td>
+    </tr>
+    <tr>
+      <td>Botão "App dedicado" não aparece no ERP</td>
+      <td>A versão do ERP do cliente ainda não recebeu a atualização. Acione o suporte Hap.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Checklist final</h2>
+<div class="context" id="checklist">
+  <label class="check"><input type="checkbox" data-ck="1"><span>App criado com o nome <code>Hap ERP - Cliente</code> e distribuição <strong>personalizada</strong> apontando para a loja certa</span></label>
+  <label class="check"><input type="checkbox" data-ck="2"><span>URL de redirecionamento exata cadastrada</span></label>
+  <label class="check"><input type="checkbox" data-ck="3"><span>Scopes colados com <code>read_customers</code> incluído</span></label>
+  <label class="check"><input type="checkbox" data-ck="4"><span>Dados protegidos de clientes liberados (nome, e-mail, telefone, endereço)</span></label>
+  <label class="check"><input type="checkbox" data-ck="5"><span>Client ID/Secret guardados em local seguro</span></label>
+  <label class="check"><input type="checkbox" data-ck="6"><span>Conexão salva no ERP como <strong>App dedicado</strong> e autorizada pelo dono da loja</span></label>
+  <label class="check"><input type="checkbox" data-ck="7"><span>Primeiro sincronismo rodado, pedido de teste com nome e endereço</span></label>
+</div>
+
+<h2>Bom saber</h2>
+<div class="context">
+  <p><strong>Quando o app oficial for aprovado</strong> na App Store, o cliente pode continuar no app dedicado normalmente — ou migrar reinstalando pela App Store. Nenhuma ação é necessária agora.</p>
+  <p><strong>Limitações do app dedicado:</strong> vale para uma loja só; a instalação mostra o aviso padrão da Shopify de app não listado; fora isso, a integração é a mesma do app oficial (pedidos, produtos, estoque, nota fiscal, rastreio).</p>
+</div>
+
+<footer>
+  <p>Hap Sistemas · Guia do parceiro — Shopify app dedicado (distribuição personalizada) · atualizado em julho/2026.</p>
+  <p>Dúvidas ou tela diferente do descrito? Os nomes dos menus da Shopify mudam de tempos em tempos — acione o suporte Hap antes de improvisar.</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  document.querySelectorAll("button.copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var text = btn.getAttribute("data-copy") || "";
+      function done(){ btn.classList.add("ok"); btn.textContent = "Copiado!"; setTimeout(function(){ btn.classList.remove("ok"); btn.textContent = "Copiar"; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+      else { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch(e){} document.body.removeChild(ta); }
+    });
+  });
+  var KEY = "hap-shopify-app-dedicado-checklist";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){}
+  document.querySelectorAll("#checklist input[type=checkbox]").forEach(function(ck){
+    var id = ck.getAttribute("data-ck");
+    if (saved[id]) ck.checked = true;
+    ck.addEventListener("change", function(){
+      saved[id] = ck.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e){}
+    });
+  });
+})();
+</script>
+</body>
+</html>
