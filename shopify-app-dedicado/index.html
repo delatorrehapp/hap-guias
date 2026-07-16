@@ -160,9 +160,10 @@ footer p{margin:0 0 4px;max-width:70ch}
 <p class="phase-note">Feito uma vez por cliente, no painel de apps da Shopify (dev.shopify.com). Leva uns 15 minutos.</p>
 <ol class="steps">
   <li>
-    <div class="step-title">Entre no painel de apps da Shopify</div>
+    <div class="step-title">Entre no painel de apps da Shopify (Dev Dashboard)</div>
     <div class="step-body">
-      <p>Acesse <code>dev.shopify.com</code> e entre com a conta de parceiro da Hap. Você deve ver a lista de apps da organização (o app "Hap ERP" oficial já aparece lá).</p>
+      <p>Acesse <code>dev.shopify.com</code> e entre com a conta de parceiro da Hap. Você deve ver a lista de apps da organização <strong>Hap Tecnologia</strong> — o app "Hap ERP" oficial já aparece lá. É esse o sinal de que você está no lugar certo.</p>
+      <div class="callout"><strong>Não confunda:</strong> dentro do admin de uma <em>loja</em> também existe um menu "Apps → Desenvolvimento de apps", que cria "apps personalizados legados" presos àquela loja. <strong>Não é esse o caminho</strong> — se cair nessa tela, use o botão "Desenvolver apps no Dev Dashboard" para ir ao painel certo.</div>
     </div>
   </li>
   <li>
@@ -171,12 +172,13 @@ footer p{margin:0 0 4px;max-width:70ch}
       <p>Clique em <strong>Criar app</strong> (Create app). Dê o nome no padrão:</p>
       <div class="copy-block"><span class="copy-value">Hap ERP - Nome do Cliente</span><button class="copy" data-copy="Hap ERP - Nome do Cliente">Copiar</button></div>
       <p class="muted">Troque "Nome do Cliente" pelo nome real. Esse nome aparece para o cliente na hora de autorizar.</p>
+      <p class="muted"><strong>É normal</strong> o app nascer como "app de desenvolvimento" — todo app novo começa assim. A distribuição é escolhida no passo seguinte, depois que o app existe.</p>
     </div>
   </li>
   <li>
     <div class="step-title">Escolha a distribuição: Personalizada (Custom)</div>
     <div class="step-body">
-      <p>Na seção <strong>Distribuição</strong> (Distribution), escolha <strong>Distribuição personalizada</strong> (Custom distribution).</p>
+      <p>Com o app criado, abra a página dele e procure a seção <strong>Distribuição</strong> (Distribution) → <strong>Escolher distribuição</strong>. Selecione <strong>Distribuição personalizada</strong> (Custom distribution).</p>
       <ul>
         <li>Informe o domínio da loja do cliente: <code>minha-loja.myshopify.com</code> (exatamente como o cliente passou);</li>
         <li>Se aparecer a opção de instalação em várias lojas (multi-store / Plus), deixe <strong>desmarcada</strong>;</li>
