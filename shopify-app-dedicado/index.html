@@ -182,7 +182,7 @@ footer p{margin:0 0 4px;max-width:70ch}
       <ul>
         <li>Informe o domínio da loja do cliente: <code>minha-loja.myshopify.com</code> (exatamente como o cliente passou);</li>
         <li>Se aparecer a opção de instalação em várias lojas (multi-store / Plus), deixe <strong>desmarcada</strong>;</li>
-        <li>O painel vai oferecer um <em>link de instalação</em> — <strong>não envie esse link ao cliente</strong> (a conexão será feita pelo Hap ERP, no passo 11).</li>
+        <li>Clique em <strong>Gerar link</strong> e <strong>guarde o link de instalação</strong> — ele será usado no passo 11 (é ele que "libera" a instalação na loja do cliente).</li>
       </ul>
       <div class="callout"><strong>Atenção:</strong> a distribuição <strong>não pode ser trocada depois</strong>. Se escolher errado (ex.: pública), apague o app e crie de novo.</div>
     </div>
@@ -259,10 +259,15 @@ footer p{margin:0 0 4px;max-width:70ch}
     </div>
   </li>
   <li>
-    <div class="step-title">Autorize com o cliente logado na loja</div>
+    <div class="step-title">Autorize a instalação — a ordem importa</div>
     <div class="step-body">
-      <p>Peça ao cliente para estar logado na Shopify <strong>como dono da loja</strong> (no mesmo navegador). Na conexão salva, clique em <strong>Autorizar</strong>. A Shopify abre a tela de instalação do app.</p>
-      <div class="callout info"><strong>Isso é normal:</strong> a Shopify mostra um aviso de que o app não vem da App Store. É o esperado para app dedicado — pode seguir e clicar em <strong>Instalar</strong>.</div>
+      <p>Tudo no <strong>mesmo navegador</strong>, logado na Shopify como dono/staff da loja do cliente:</p>
+      <ul>
+        <li><strong>1º</strong> Abra o <strong>link de instalação</strong> gerado no passo 3. A página vai redirecionar para o Hap e parecer que "nada aconteceu" — é o esperado: esse passo apenas <em>libera</em> a instalação na loja.</li>
+        <li><strong>2º</strong> Volte ao Hap ERP e clique em <strong>Autorizar</strong> na conexão. A Shopify abre a tela "Instalar aplicativo" com o aviso <em>"Este app é exclusivo para sua loja"</em> → clique em <strong>Instalar</strong>.</li>
+      </ul>
+      <div class="callout"><strong>Se aparecer "O link de instalação para este app é inválido":</strong> a liberação do 1º passo não valeu para essa tela. Mantenha a tela aberta, abra o link de instalação em <strong>outra aba</strong> e recarregue (F5) a tela de instalação — o botão <strong>Instalar</strong> habilita.</div>
+      <div class="callout info"><strong>Isso é normal:</strong> a instalação não vem da App Store, então a Shopify trata o app como exclusivo da loja. Depois de clicar em Instalar, você volta ao Hap.</div>
     </div>
   </li>
   <li>
@@ -279,8 +284,12 @@ footer p{margin:0 0 4px;max-width:70ch}
   <thead><tr><th>Sintoma</th><th>Causa e solução</th></tr></thead>
   <tbody>
     <tr>
-      <td>Shopify diz <em>"application cannot be found"</em> ao autorizar</td>
-      <td>A loja ainda não foi vinculada ao app. No painel da Shopify (passo 3), gere o <em>link de instalação</em> da distribuição personalizada apenas para registrar a loja — <strong>sem enviar ao cliente</strong> — e repita o Autorizar pelo ERP.</td>
+      <td><em>"O link de instalação para este app é inválido"</em> ou <em>"application cannot be found"</em>, com o botão Instalar apagado</td>
+      <td>O Autorizar foi clicado <strong>sem abrir o link de instalação antes</strong> (ou em outro navegador/sessão). Abra o link de instalação numa aba (logado na loja), depois recarregue a tela de instalação ou clique em Autorizar de novo — ver ordem no passo 11.</td>
+    </tr>
+    <tr>
+      <td>O link de instalação abre e "não acontece nada" (cai na tela do Hap)</td>
+      <td>Comportamento normal: o link apenas libera a instalação. Siga para o Autorizar no ERP (passo 11).</td>
     </tr>
     <tr>
       <td>Erro <em>"Assinatura (HMAC) do callback inválida"</em></td>
