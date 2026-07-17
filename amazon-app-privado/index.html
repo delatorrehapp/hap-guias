@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar a Amazon ao Hap ERP — App privado do vendedor</title>
+<style>
+:root{
+  --paper:#fbfaf8; --card:#ffffff; --ink:#201a12; --muted:#6b5f4d; --line:#e7ded0;
+  --accent:#e77600; --accent-ink:#b45c00; --accent-soft:#fdf1e3;
+  --ink2:#232f3e; --ink2-soft:#eef1f5; --ink2-line:#d3dae3;
+  --warn:#9a6a12; --warn-soft:#fdf3df; --warn-line:#ecd9ab;
+  --code-bg:#f2ede4;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#16130e; --card:#201b14; --ink:#f0e9dd; --muted:#a99b84; --line:#332b20;
+    --accent:#ff9a3c; --accent-ink:#ffb765; --accent-soft:#2a2013;
+    --ink2:#9db4d4; --ink2-soft:#1a2331; --ink2-line:#33445c;
+    --warn:#e0b45e; --warn-soft:#2b2416; --warn-line:#4a3d20;
+    --code-bg:#26201799;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16130e; --card:#201b14; --ink:#f0e9dd; --muted:#a99b84; --line:#332b20;
+  --accent:#ff9a3c; --accent-ink:#ffb765; --accent-soft:#2a2013;
+  --ink2:#9db4d4; --ink2-soft:#1a2331; --ink2-line:#33445c;
+  --warn:#e0b45e; --warn-soft:#2b2416; --warn-line:#4a3d20; --code-bg:#26201799;
+}
+:root[data-theme="light"]{
+  --paper:#fbfaf8; --card:#ffffff; --ink:#201a12; --muted:#6b5f4d; --line:#e7ded0;
+  --accent:#e77600; --accent-ink:#b45c00; --accent-soft:#fdf1e3;
+  --ink2:#232f3e; --ink2-soft:#eef1f5; --ink2-line:#d3dae3;
+  --warn:#9a6a12; --warn-soft:#fdf3df; --warn-line:#ecd9ab; --code-bg:#f2ede4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,"Segoe UI",system-ui,Roboto,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:40px 20px 80px}
+header.top{border-bottom:2px solid var(--accent);padding-bottom:26px;margin-bottom:34px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:3px;margin-bottom:14px}
+h1{font-size:clamp(25px,4.4vw,33px);line-height:1.2;margin:0 0 10px;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
+.lede{color:var(--muted);font-size:17px;max-width:62ch;margin:0}
+h2{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin:46px 0 6px}
+h2 + p.phase-note{margin:0 0 18px;color:var(--muted);font-size:15px;max-width:64ch}
+.context{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:0 0 8px}
+.context p{margin:0 0 10px;max-width:66ch}
+.context p:last-child{margin-bottom:0}
+.context strong{color:var(--accent-ink)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:passo}
+ol.steps>li{counter-increment:passo;position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px 16px 64px;margin:0 0 12px}
+ol.steps>li::before{content:counter(passo);position:absolute;left:16px;top:16px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:700;font-size:15px;border-radius:50%}
+ol.steps.part2{counter-reset:passo 7}
+.step-title{font-weight:700;font-size:16.5px}
+.step-body{margin:6px 0 0}
+.step-body p{margin:0 0 8px;max-width:64ch}
+.step-body p:last-child{margin-bottom:0}
+.step-body ul{margin:6px 0 8px;padding-left:20px}
+.step-body li{margin:0 0 5px}
+.muted{color:var(--muted)}
+code,.copy-value{font:14px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;background:var(--code-bg);border-radius:4px;padding:1px 6px;word-break:break-all}
+.copy-block{display:flex;gap:8px;align-items:stretch;margin:8px 0}
+.copy-block .copy-value{flex:1;padding:9px 12px;border:1px solid var(--line);display:block;overflow-x:auto;white-space:pre-wrap}
+button.copy{flex-shrink:0;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 13px/1 -apple-system,"Segoe UI",system-ui,sans-serif;border-radius:5px;padding:0 14px;cursor:pointer}
+button.copy:hover{filter:brightness(1.08)}
+button.copy:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px}
+button.copy.ok{background:var(--accent-ink);border-color:var(--accent-ink)}
+.callout{border:1px solid var(--warn-line);background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn);border-radius:6px;padding:12px 16px;margin:10px 0;font-size:15px}
+.callout strong{color:var(--warn)}
+.callout.info{border-color:var(--ink2-line);background:var(--ink2-soft);border-left-color:var(--ink2)}
+.callout.info strong{color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+td code{font-size:13px}
+.table-scroll{overflow-x:auto}
+.roles td:first-child{white-space:nowrap;font-weight:600}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.check:last-child{border-bottom:none}
+.check input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer p{margin:0 0 4px;max-width:72ch}
+@media print{body{background:#fff;color:#000}button.copy{display:none}ol.steps>li{break-inside:avoid}}
+@media (prefers-reduced-motion: no-preference){button.copy{transition:filter .15s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">Guia do parceiro Hap · Amazon</span>
+  <h1>Conectar a Amazon ao Hap ERP (app privado do vendedor)</h1>
+  <p class="lede">Passo a passo para o vendedor criar o app privado na conta Amazon dele, autorizar e entregar as credenciais para a Hap conectar. Funciona sem esperar a aprovação do app da Hap — mas quem cria o app aqui é o vendedor, não a Hap.</p>
+</header>
+
+<h2>Antes de começar — leia isto</h2>
+<div class="context">
+  <p><strong>Por que o vendedor cria o app (e não a Hap)?</strong> O app oficial da Hap na Amazon está na fila de aprovação da Amazon. Diferente da Shopify — onde a Hap cria um app dedicado para a loja — na Amazon o caminho livre é o <strong>app privado</strong>: o próprio vendedor registra um app na conta dele, autoriza para a própria conta (sem publicar, sem revisão) e entrega as credenciais para a Hap.</p>
+  <p><strong>Pré-requisitos do vendedor:</strong></p>
+  <ul style="margin:0;padding-left:20px">
+    <li>Conta Amazon <strong>Professional</strong> (a conta Individual não permite criar apps);</li>
+    <li>Aceitar o <strong>contrato de desenvolvedor</strong> no Seller Central (uma vez);</li>
+    <li>Acesso de administrador ao Seller Central da loja.</li>
+  </ul>
+</div>
+<div class="callout">
+  <strong>Sobre a nota fiscal:</strong> para o Hap emitir a NF-e é preciso o <strong>endereço do comprador</strong>, que a Amazon trata como dado sensível (PII). No app privado, esses papéis "restritos" são liberados pelo próprio vendedor ao selecioná-los (com um questionário de segurança), mas <strong>dependem de aprovação da Amazon nesses papéis específicos</strong>. Sem eles, a conexão puxa pedidos/estoque/preço, mas a NF-e com endereço fica pendente até a liberação.
+</div>
+
+<h2>Parte 1 — Criar e autorizar o app (no Seller Central do vendedor)</h2>
+<p class="phase-note">Feito uma vez, pelo vendedor, na conta Amazon dele. Leva ~15 minutos (fora eventual espera da aprovação dos papéis restritos).</p>
+<ol class="steps">
+  <li>
+    <div class="step-title">Vire desenvolvedor no Seller Central</div>
+    <div class="step-body">
+      <p>No Seller Central do vendedor, vá em <strong>Aplicativos e serviços → Desenvolver aplicativos</strong> (Apps &amp; Services → Develop Apps). Se for a primeira vez, aceite o <strong>Contrato de licença de desenvolvedor da Amazon</strong> e preencha o perfil de desenvolvedor.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Adicione um novo app (cliente LWA)</div>
+    <div class="step-body">
+      <p>Clique em <strong>Adicionar novo aplicativo/cliente</strong> (Add new app client). Dê o nome no padrão e deixe como app <strong>privado</strong> (não publicar na App Store):</p>
+      <div class="copy-block"><span class="copy-value">Hap ERP - Integração</span><button class="copy" data-copy="Hap ERP - Integração">Copiar</button></div>
+      <p class="muted">Tipo de API: <strong>SP-API</strong>. É um app só para a conta do próprio vendedor — não precisa publicar nem passar por revisão de app público.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Selecione os papéis (roles) que o Hap precisa</div>
+    <div class="step-body">
+      <p>Marque os papéis conforme a tabela. Os <strong>restritos</strong> (dados do comprador para a NF-e e etiqueta) pedem um questionário de segurança de dados — responda com o uso real (gestão da loja / emissão fiscal), retenção conforme a lei, criptografia = sim.</p>
+      <div class="table-scroll">
+        <table class="roles">
+          <thead><tr><th>Papel (role)</th><th>Para quê</th><th>Restrito?</th></tr></thead>
+          <tbody>
+            <tr><td>Inventory &amp; Order Tracking</td><td>Pedidos e estoque</td><td>Não</td></tr>
+            <tr><td>Pricing</td><td>Preço dos anúncios</td><td>Não</td></tr>
+            <tr><td>Amazon Fulfillment</td><td>Envios FBA</td><td>Não</td></tr>
+            <tr><td>Product Listing</td><td>Publicar/atualizar anúncio</td><td>Não</td></tr>
+            <tr><td>Tax Invoicing (Faturamento de impostos)</td><td>Endereço do comprador p/ a NF-e</td><td><strong>Sim (PII)</strong></td></tr>
+            <tr><td>Direct-to-Consumer Shipping</td><td>Etiqueta de envio</td><td><strong>Sim (PII)</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Comece pelos não-restritos para conectar rápido; os restritos podem ser adicionados depois, quando a Amazon liberar.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Copie o Client ID e o Client Secret (LWA)</div>
+    <div class="step-body">
+      <p>Depois de salvar o app, abra <strong>Exibir credenciais do LWA</strong> (View LWA credentials). Copie:</p>
+      <ul>
+        <li><strong>LWA client identifier</strong> — começa com <code>amzn1.application-oa2-client...</code></li>
+        <li><strong>LWA client secret</strong></li>
+      </ul>
+      <div class="callout"><strong>Segurança:</strong> o Client Secret e o Refresh Token (passo 5) são como senhas. Guarde no cofre da Hap e envie ao responsável só por canal seguro — nunca por e-mail aberto, grupo de WhatsApp ou print em chamado.</div>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Autorize o app para a própria conta (self-authorization) e pegue o Refresh Token</div>
+    <div class="step-body">
+      <p>Ainda na página do app, clique em <strong>Autorizar</strong> (Authorize) — é a autorização do app para a <strong>própria conta do vendedor</strong>, não precisa publicar. A Amazon gera um <strong>Refresh Token</strong> começando com <code>Atzr|...</code>. Copie-o.</p>
+      <p class="muted">Esse token é o que permite o Hap acessar a conta continuamente, sem o vendedor logar de novo.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Anote o Seller ID (Merchant Token)</div>
+    <div class="step-body">
+      <p>No Seller Central: <strong>Configurações → Informações da conta → suas informações de comerciante → Merchant Token</strong>. É um código como <code>A1B2C3DEF...</code>. Anote junto com o resto.</p>
+      <p class="muted">Marketplace do Brasil = <code>A2Q3Y263D00KWC</code>, região <strong>NA</strong> (já vêm pré-configurados no Hap).</p>
+    </div>
+  </li>
+</ol>
+
+<h2>Parte 2 — Conectar no Hap ERP</h2>
+<p class="phase-note">Feito no Hap ERP, por um administrador, com as 4 credenciais que o vendedor entregou.</p>
+<ol class="steps part2">
+  <li>
+    <div class="step-title">Abra as conexões da Amazon</div>
+    <div class="step-body">
+      <p>No Hap ERP: <strong>E-commerce → Marketplaces → Amazon → Conexões → Nova conexão</strong>. Escolha a empresa e o ambiente <strong>Produção</strong>.</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Preencha o "Modo app privado"</div>
+    <div class="step-body">
+      <p>Preencha os campos com o que o vendedor entregou (esta seção só aparece para administrador):</p>
+      <ul>
+        <li><strong>API Key</strong> = LWA client identifier;</li>
+        <li><strong>API Secret</strong> = LWA client secret;</li>
+        <li><strong>Application ID</strong> = ID do app (formato <code>amzn1.sp.solution...</code>), se solicitado;</li>
+        <li><strong>Seller ID</strong> = Merchant Token;</li>
+        <li><strong>Refresh Token (LWA)</strong> = o <code>Atzr|...</code>;</li>
+        <li><strong>Região</strong> = NA · <strong>Marketplace</strong> = A2Q3Y263D00KWC (Brasil) — já vêm preenchidos.</li>
+      </ul>
+      <p>Clique em <strong>Salvar</strong>. Com Refresh Token + Seller ID a conexão fica <strong>Conectada</strong> automaticamente — não há botão "Autorizar" aqui (a autorização foi feita na conta do vendedor, no passo 5).</p>
+    </div>
+  </li>
+  <li>
+    <div class="step-title">Teste e rode o primeiro sincronismo</div>
+    <div class="step-body">
+      <p>Clique em <strong>Testar</strong> (deve validar o token) e depois <strong>Abrir</strong> para rodar a primeira sincronização de pedidos e produtos. Confira se um pedido chega com os dados do comprador (isso confirma que os papéis restritos foram liberados).</p>
+    </div>
+  </li>
+</ol>
+
+<h2>Se algo der errado</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Sintoma</th><th>Causa e solução</th></tr></thead>
+  <tbody>
+    <tr><td>Não aparece "Desenvolver aplicativos" no Seller Central</td><td>A conta é Individual (não Professional) ou o contrato de desenvolvedor não foi aceito. Faça upgrade para Professional e aceite o contrato.</td></tr>
+    <tr><td>Erro de token / <em>invalid_grant</em> ao testar no Hap</td><td>Refresh Token ou Client Secret copiado errado. Gere/copie de novo no Seller Central e salve outra vez a conexão.</td></tr>
+    <tr><td>Pedidos chegam sem nome/endereço do comprador</td><td>Os papéis restritos (Tax Invoicing / Direct-to-Consumer) ainda não foram liberados pela Amazon. A conexão funciona; a NF-e com endereço fica pendente até a liberação.</td></tr>
+    <tr><td>Sincroniza mas não emite NF-e</td><td>Mesma causa acima (endereço = PII). Acompanhe a aprovação dos papéis restritos no app do vendedor.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Checklist final</h2>
+<div class="context" id="checklist">
+  <label class="check"><input type="checkbox" data-ck="1"><span>Vendedor com conta <strong>Professional</strong> e contrato de desenvolvedor aceito</span></label>
+  <label class="check"><input type="checkbox" data-ck="2"><span>App privado criado (SP-API), papéis selecionados</span></label>
+  <label class="check"><input type="checkbox" data-ck="3"><span>Papéis restritos (Tax Invoicing / Direct-to-Consumer) solicitados, se for emitir NF-e/etiqueta</span></label>
+  <label class="check"><input type="checkbox" data-ck="4"><span>Client ID, Client Secret, Refresh Token e Seller ID copiados com segurança</span></label>
+  <label class="check"><input type="checkbox" data-ck="5"><span>Conexão criada no Hap (Modo app privado) e salva como Conectada</span></label>
+  <label class="check"><input type="checkbox" data-ck="6"><span>Teste OK + primeiro sincronismo com pedido trazendo dados do comprador</span></label>
+</div>
+
+<h2>Diferença rápida vs. Shopify</h2>
+<div class="context">
+  <p><strong>Shopify:</strong> a Hap cria um app dedicado e entrega ao cliente; os dados do comprador vêm liberados sem revisão.</p>
+  <p><strong>Amazon:</strong> o vendedor cria o app na conta dele; os dados do comprador (para a NF-e) dependem da liberação dos papéis restritos pela Amazon. Fora isso, o resto (pedidos, estoque, preço, anúncio) conecta na hora.</p>
+</div>
+
+<footer>
+  <p>Hap Sistemas · Guia do parceiro — Amazon SP-API (app privado / self-authorization) · atualizado em julho/2026.</p>
+  <p>Os nomes dos menus do Seller Central mudam de tempos em tempos — acione o suporte Hap antes de improvisar.</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  document.querySelectorAll("button.copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var text = btn.getAttribute("data-copy") || "";
+      function done(){ btn.classList.add("ok"); btn.textContent = "Copiado!"; setTimeout(function(){ btn.classList.remove("ok"); btn.textContent = "Copiar"; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+      else { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch(e){} document.body.removeChild(ta); }
+    });
+  });
+  var KEY = "hap-amazon-app-privado-checklist";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){}
+  document.querySelectorAll("#checklist input[type=checkbox]").forEach(function(ck){
+    var id = ck.getAttribute("data-ck");
+    if (saved[id]) ck.checked = true;
+    ck.addEventListener("change", function(){ saved[id] = ck.checked; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e){} });
+  });
+})();
+</script>
+</body>
+</html>

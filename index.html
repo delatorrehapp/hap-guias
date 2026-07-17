@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guias Hap Sistemas</title>
 <style>
-:root{--paper:#fafcf9;--card:#fff;--ink:#1a2b23;--muted:#5c6f65;--line:#dbe6df;--accent:#008060;--accent-ink:#00543f;--accent-soft:#e6f3ec}
-@media (prefers-color-scheme: dark){:root{--paper:#101815;--card:#18231d;--ink:#e8f1ec;--muted:#9db3a8;--line:#2a3a32;--accent:#2fb887;--accent-ink:#7fd7b6;--accent-soft:#1c2f26}}
+:root{--paper:#fafcf9;--card:#fff;--ink:#1a2b23;--muted:#5c6f65;--line:#dbe6df;--accent:#008060;--accent-ink:#00543f}
+@media (prefers-color-scheme: dark){:root{--paper:#101815;--card:#18231d;--ink:#e8f1ec;--muted:#9db3a8;--line:#2a3a32;--accent:#2fb887;--accent-ink:#7fd7b6}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI",system-ui,Roboto,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:56px 20px}
@@ -16,6 +16,9 @@ a.card{display:block;background:var(--card);border:1px solid var(--line);border-
 a.card:hover{border-color:var(--accent)}
 a.card strong{color:var(--accent-ink);display:block;font-size:17px;margin-bottom:4px}
 a.card span{color:var(--muted);font-size:14.5px}
+a.card.amazon{border-left-color:#e77600}
+a.card.amazon strong{color:#b45c00}
+@media (prefers-color-scheme: dark){a.card.amazon{border-left-color:#ff9a3c}a.card.amazon strong{color:#ffb765}}
 footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
 </style>
 </head>
@@ -26,6 +29,10 @@ footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid va
   <a class="card" href="shopify-app-dedicado/">
     <strong>Shopify — conectar loja de cliente via app dedicado</strong>
     <span>Criar o app de distribuição personalizada no painel da Shopify e conectar o cliente no Hap ERP, passo a passo.</span>
+  </a>
+  <a class="card amazon" href="amazon-app-privado/">
+    <strong>Amazon — conectar conta via app privado do vendedor</strong>
+    <span>O vendedor cria o app privado (SP-API) no Seller Central dele, autoriza e entrega as credenciais para a Hap conectar. Sem esperar a aprovação do app da Hap.</span>
   </a>
   <footer>Hap Sistemas · hapsistemas.com.br</footer>
 </div>
